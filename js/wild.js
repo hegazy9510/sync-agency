@@ -17,7 +17,7 @@
     const sec = document.getElementById("wild"); if (!sec || typeof WORKS === "undefined") return;
     const list = WORKS.filter(w => w.img).slice(0, 18); if (!list.length){ sec.remove(); return }
     const stage = sec.querySelector(".wstage"), tabs = sec.querySelector(".wtabs");
-    const imgs = list.map(w => `<img alt="" loading="lazy" decoding="async" src="${w.img}">`).join("");
+    const imgs = list.map(w => `<img alt="" decoding="async" data-src="${window.SYNC.thumb(w.img, 960)}" data-full="${w.img}">`).join("");
     const city = Array.from({ length: 22 }, (_, i) => `<i style="height:${30 + ((i*53) % 70)}%;--lit:${(.25 + ((i*37) % 60)/100).toFixed(2)}"></i>`).join("");
     stage.innerHTML = `
       <div class="scene s-bb" data-s="bb"><div class="stars"></div><div class="moon"></div><div class="city">${city}</div><div class="fog"></div>
@@ -38,9 +38,10 @@
     function show(){
       const w = list[pi % list.length], ref = stage.querySelector(`.scene[data-s="${SCENES[si].id}"] .wp img:nth-child(${(pi % list.length) + 1})`);
       scenes.forEach((s, i) => s.classList.toggle("on", i === si));
+      stage.querySelectorAll(`.scene[data-s="${SCENES[si].id}"] .wp`).forEach(wp => { const im = wp.children[pi % list.length]; if (im.dataset.src){ im.src = im.dataset.src; delete im.dataset.src } });
       stage.querySelectorAll(".wp").forEach(wp => [...wp.children].forEach((im, k) => im.classList.toggle("on", k === pi % list.length)));
       const apply = () => { const r = ref.naturalWidth / ref.naturalHeight || .8; stage.style.setProperty("--r", r.toFixed(3)); stage.style.setProperty("--amb", avg(ref)) };
-      ref.loading = "eager"; ref.complete ? apply() : ref.onload = apply;
+      ref.complete && ref.naturalWidth ? apply() : ref.addEventListener("load", apply, { once: true });
       sec.querySelector(".wcap b").textContent = w.title; sec.querySelector(".wcap b").dir = "auto";
       sec.querySelector(".wcap small").textContent = SCENES[si].where[AR() ? 0 : 1];
       const bars = stage.querySelectorAll(".bars i"); bars.forEach((b, k) => { b.className = k < step ? "done" : k === step ? "now" : "" });

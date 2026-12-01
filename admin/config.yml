@@ -155,7 +155,7 @@ collections:
           - { name: logo, label: "اللوجو (سيبه فاضي = اللوجو الحالي)", widget: image, required: false }
           - { name: accent, label: "اللون الأساسي", widget: color, required: false }
           - { name: background, label: "لون الخلفية", widget: color, required: false }
-          - { name: email, label: "الإيميل", widget: string }
+          - { name: email, label: "الإيميل الحقيقي (لو فاضي، زرار التواصل بيفتح إنستجرام)", widget: string, required: false }
           - { name: portrait, label: "صورتك الشخصية", widget: image, required: false }
           - name: text_ar
             label: "📝 كل الكلام بالعربي"

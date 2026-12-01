@@ -25,21 +25,29 @@ const t = k => TXT[L][k] ?? "";
 const cat = c => CATS[c][L === "ar" ? 0 : 1];
 
 /* ---------- 2. Data loading (control panel JSON) ---------- */
+let SIZES = {};
+const base = src => { const m = /^\/?uploads\/([^/?]+)$/.exec(src || ""); if (!m) return ""; try { return decodeURIComponent(m[1]) } catch (e) { return m[1] } };
+const thumb = (src, w) => { const b = base(src); return SIZES[b] ? `uploads/_t/${w}/${encodeURIComponent(b)}.webp` : src };
+const ratio = w => { const s = SIZES[base(w.img)]; return s ? s[0] / s[1] : w.img ? 1 : .8 };
+document.addEventListener("error", e => { const i = e.target; if (i.tagName !== "IMG" || !i.dataset.full) return;
+  const full = i.dataset.full; delete i.dataset.full; i.removeAttribute("srcset"); i.src = full }, true);
 const getJSON = async u => { try { const r = await fetch(u, { cache: "no-cache" }); if (r.ok) return await r.json() } catch (e) {} return null };
 
 async function loadContent(){
   const cats = Object.keys(CATS);
-  const [settings, ...lists] = await Promise.all([getJSON("content/settings.json"), ...cats.map(c => getJSON(`content/${c}.json`))]);
+  const [sizes, settings, ...lists] = await Promise.all([getJSON("uploads/_t/sizes.json"), getJSON("content/settings.json"), ...cats.map(c => getJSON(`content/${c}.json`))]);
 
+  SIZES = sizes || {};
   const works = [];
   lists.forEach((d, n) => (d?.items || []).forEach(it => {
-    if (it.hidden) return;
-    works.push({ cat: cats[n], title: it.title || "", img: it.image || "", video: it.video_url || it.video_file || "", date: it.date || "", featured: !!it.featured });
+    const video = (it.video_url || it.video_file || "").includes("interactive-examples.mdn") ? "" : it.video_url || it.video_file || "";
+    if (it.hidden || (!it.image && !video)) return;
+    works.push({ cat: cats[n], title: it.title || "", img: it.image || "", video, date: it.date || "", featured: !!it.featured });
   }));
   if (lists.some(Boolean)) WORKS = works.map((w,i) => [w,i]).sort((a,b) => (b[0].featured - a[0].featured) || a[1] - b[1]).map(x => x[0]);
 
   const s = settings; if (!s) return;
-  if (s.email) EMAIL = s.email;
+  EMAIL = s.email || "";
   if (s.portrait) PORTRAIT = s.portrait;
   if (s.links?.length) LINKS = s.links.map(l => [l.name, l.label || "", l.url]);
   if (s.clients?.length) CLIENTS = s.clients.map(c => c.logo || c.name);
@@ -73,7 +81,10 @@ function art(w, i){
     default:       return `<div class="p ai" ${v}><div class="blob"></div><div class="mesh"></div><span class="tg">AI</span><div class="${tc}">${T}</div></div>`;
   }
 }
-const media = (w, i, eager) => w.img ? `<img src="${w.img}" alt="${w.title}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">` : art(w, i);
+/* use: true = big (viewer), "grid" = portfolio card, nothing = small tile */
+const media = (w, i, use) => { if (!w.img) return art(w, i);
+  const set = use === "grid" && SIZES[base(w.img)] ? ` srcset="${thumb(w.img, 480)} 480w, ${thumb(w.img, 960)} 960w" sizes="(max-width:900px) 46vw, 400px"` : "";
+  return `<img src="${thumb(w.img, use === true ? 1600 : 480)}"${set} data-full="${w.img}" alt="${w.title}" ${use === true ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">` };
 
 /* split text into words for the reveal animation */
 function split(el){
@@ -93,13 +104,15 @@ function render(){
   $("#stats").innerHTML = STATS.map(s => `<div><b data-n="${s[0]}" data-s="${s[1]}">${s[0]}${s[1]}</b><span>${A ? s[2] : s[3]}</span></div>`).join("");
   const used = ["all", ...Object.keys(CATS).filter(c => WORKS.some(w => w.cat === c))];
   $("#tabs").innerHTML = used.map(c => `<button class="${c === F ? "on" : ""}" data-f="${c}">${c === "all" ? t("all") : cat(c)}</button>`).join("");
-  $("#grid").innerHTML = WORKS.map((w,i) => `<div class="it" data-i="${i}" style="--d:${i%3}"><div class="fr">${media(w,i)}<div class="ov"><i class="${w.cat==="video" ? "pl" : ""}">${w.cat==="video" ? "" : "⤢"}</i></div>${FINE ? '<div class="shine"></div>' : ""}</div><div class="cap"><h3 dir="auto">${w.title}</h3><small>${cat(w.cat)}</small></div></div>`).join("");
+  $("#grid").innerHTML = WORKS.map((w,i) => `<div class="it" data-i="${i}" style="--d:${i%3}"><div class="fr" style="aspect-ratio:${ratio(w).toFixed(4)}">${media(w,i,"grid")}<div class="ov"><i class="${w.cat==="video" ? "pl" : ""}">${w.cat==="video" ? "" : "⤢"}</i></div>${FINE ? '<div class="shine"></div>' : ""}</div><div class="cap"><h3 dir="auto">${w.title}</h3><small>${cat(w.cat)}</small></div></div>`).join("");
   $("#aboutTx").innerHTML = TXT[L].about.map(p => `<p class="tx">${p}</p>`).join("");
   $("#tags").innerHTML = TAGS.map(x => `<span>${x}</span>`).join("");
   $("#svc").innerHTML = SERVICES.map((s,i) => `<div><b>0${i+1}</b><h4>${A ? s[0] : s[1]}</h4><p>${A ? s[2] : s[3]}</p></div>`).join("");
   $("#cl").innerHTML = CLIENTS.map(c => `<div>${/\.(png|jpe?g|webp|svg)$/i.test(c) ? `<img src="${c}" alt="" loading="lazy">` : c}</div>`).join("");
-  $("#mail").href = "mailto:" + EMAIL;
-  $("#links").innerHTML = `<a href="mailto:${EMAIL}">Email<small>${EMAIL}</small></a>` + LINKS.map(l => `<a href="${l[2]}" target="_blank" rel="noopener">${l[0]}<small>${l[1]}</small></a>`).join("");
+  const ig = LINKS.find(l => /instagram\.com\/sync/i.test(l[2])) || LINKS[0], mail = $("#mail");
+  mail.hidden = !EMAIL && !ig; mail.textContent = EMAIL ? t("ctB") : t("ctIg"); mail.href = EMAIL ? "mailto:" + EMAIL : ig ? ig[2] : "#";
+  if (EMAIL) mail.removeAttribute("target"); else { mail.target = "_blank"; mail.rel = "noopener" }
+  $("#links").innerHTML = (EMAIL ? `<a href="mailto:${EMAIL}">Email<small>${EMAIL}</small></a>` : "") + LINKS.map(l => `<a href="${l[2]}" target="_blank" rel="noopener">${l[0]}<small>${l[1]}</small></a>`).join("");
 
   $$("h2").forEach(h => { split(h); reveal.observe(h) });
   $$("#stats div").forEach(d => reveal.observe(d));
@@ -170,7 +183,7 @@ const Viewer = (() => {
     if (im){ const done = () => { if (im.naturalWidth){ ratio = im.naturalWidth/im.naturalHeight; size(); ambient(im) } }; im.complete ? done() : im.onload = done }
     size();
 
-    $("#vbg").innerHTML = w.img ? `<img src="${w.img}" alt="">` : art(w, i);
+    $("#vbg").innerHTML = w.img ? `<img src="${thumb(w.img, 480)}" data-full="${w.img}" alt="">` : art(w, i);
     $("#vmq").textContent = Array(8).fill(w.title + "  ✦  ").join("");
     $("#vnum").innerHTML = `${L === "ar" ? "مشهد" : "SCENE"} <b>${pad(k+1)}</b> / ${pad(list.length)}`;
     $("#vc").textContent = cat(w.cat);
@@ -261,7 +274,7 @@ function initWall(){
 
   function build(){
     const tw = innerWidth < 600 ? 120 : innerWidth < 1100 ? 170 : 210, gap = innerWidth < 600 ? 10 : 18;
-    cw = tw + gap; ch = tw*1.25 + gap;
+    cw = tw + gap; ch = tw + gap;
     cols = Math.ceil(innerWidth/cw) + 1; rows = Math.ceil(innerHeight/ch) + 2;
     wall.style.setProperty("--tw", tw + "px");
     let h = "";
@@ -356,7 +369,9 @@ async function boot(){
   const minTime = new Promise(r => setTimeout(r, MOBILE ? 400 : 700));
 
   await loadContent();
-  if (PORTRAIT){ $("#port .sil")?.remove(); $("#port").insertAdjacentHTML("afterbegin", `<img src="${PORTRAIT}" alt="Mohamed Hegazy" loading="lazy">`) }
+  const port = $("#port"), fan = WORKS.filter(w => w.img).slice(0, 3);
+  if (PORTRAIT){ port.querySelector(".sil")?.remove(); port.insertAdjacentHTML("afterbegin", `<img src="${thumb(PORTRAIT, 960)}" data-full="${PORTRAIT}" alt="Mohamed Hegazy">`) }
+  else if (fan.length === 3){ port.classList.add("fan"); port.setAttribute("aria-hidden", "true"); port.innerHTML = fan.map((w, i) => `<i style="aspect-ratio:${ratio(w).toFixed(4)}">${media(w, i, "grid")}</i>`).join("") }
   render(); initPortfolio(); initMenu(); initSmooth(); initScroll(); initMarquee(); initWall();
   $("#lang").onclick = () => { L = L === "ar" ? "en" : "ar"; store.set("lang", L); render() };
   $$(".rv").forEach(e => reveal.observe(e)); reveal.observe($("#port"));
@@ -365,5 +380,6 @@ async function boot(){
   await minTime; clearInterval(tick); pnum.textContent = 100; pbar.style.width = "100%";
   setTimeout(() => { $("#pre").classList.add("out"); document.body.classList.remove("loading"); setTimeout(() => $("#pre").remove(), 1200) }, 120);
 }
+window.SYNC = { thumb };
 boot();
 })();

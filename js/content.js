@@ -12,7 +12,7 @@ const TXT={
   about:["آرت دايركتور ومؤسس <strong>SYNC AGENCY</strong>، شغال في التصميم والميديا والماركتنج من <strong>2012</strong>. صنعت هوية أكبر الأفلام والمسلسلات وأقوى الأغاني في الوطن العربي مع كبرى الشركات.",
    "حاصل على دبلومة Adobe سنة 2020، و<strong>أول من اشتغل بالذكاء الاصطناعي في الوطن العربي</strong> وحوّله لأداة إبداع حقيقية."],
   sEy:"إيه اللي بنعمله",sH:"الخدمات",cEy:"اشتغلنا مع",cH:"العملاء",
-  ctEy:"عندك مشروع؟",ctH:"يلا <span>نبدأ.</span>",ctP:"احكيلنا فكرتك ونرجعلك في أسرع وقت.",ctB:"ابعت إيميل",
+  ctEy:"عندك مشروع؟",ctH:"يلا <span>نبدأ.</span>",ctP:"احكيلنا فكرتك ونرجعلك في أسرع وقت.",ctB:"ابعت إيميل",ctIg:"كلمنا على إنستجرام",
   foot:"© 2026 SYNC AGENCY — محمد حجازي",top:"للأعلى ↑",drag:"اسحب واستكشف الأعمال",wiEy:"شغلي في الشارع",wiH:"فين بيعيش شغلي",all:"الكل",demo:"عرض تجريبي — حط لينك الفيديو في الكود"},
  en:{nWork:"Work",nAbout:"About",nSvc:"Services",nCl:"Clients",nCt:"Let's talk",
   h1:"We design what <span>the world remembers</span>",
@@ -24,7 +24,7 @@ const TXT={
   about:["Art Director and founder of <strong>SYNC AGENCY</strong>, working in design, media and marketing since <strong>2012</strong>. I've built the visual identity of the Arab world's biggest films, series and chart-topping songs with its leading studios and labels.",
    "Adobe-certified (2020), and <strong>the first creative in the Arab world to work with Artificial Intelligence</strong> — turning it into a real creative tool."],
   sEy:"What we do",sH:"Services",cEy:"Trusted by",cH:"Clients",
-  ctEy:"Have a project?",ctH:"Let's <span>Sync.</span>",ctP:"Tell us your idea — we'll get back to you fast.",ctB:"Send an email",
+  ctEy:"Have a project?",ctH:"Let's <span>Sync.</span>",ctP:"Tell us your idea — we'll get back to you fast.",ctB:"Send an email",ctIg:"Message us on Instagram",
   foot:"© 2026 SYNC AGENCY — Mohamed Hegazy",top:"Back to top ↑",drag:"Drag to explore",wiEy:"Out in the world",wiH:"Where my work lives",all:"All",demo:"Demo — add your video link in the code"}
 };
 const CATS={film:["أفلام","Films"],series:["مسلسلات","Series"],music:["أغاني","Music"],video:["كليبات","Videos"],social:["سوشيال","Social"],ai:["ذكاء اصطناعي","AI"]};
@@ -40,5 +40,5 @@ let SERVICES=[["بوسترات الأفلام","Movie Posters","بوستر رئ�
  ["الذكاء الاصطناعي","AI Production","صور وأفلام بالذكاء الاصطناعي بجودة سينمائية.","Cinematic AI visuals, films and hybrid pipelines."],
  ["الهوية البصرية","Brand Identity","لوجوهات وهويات للفنانين والبراندات.","Logos and identities for artists and brands."]];
 let CLIENTS=["Client 01","Client 02","Client 03","Client 04","Client 05","Client 06","Client 07","Client 08"]; // أو "clients/logo.png"
-let EMAIL="hello@syncagency.com";
+let EMAIL="";
 let LINKS=[["Instagram","@hegazy_official","https://www.instagram.com/hegazy_official/"],["Instagram","@syncagency.eg","https://www.instagram.com/syncagency.eg/"],["Facebook","@hegazyds10","https://www.facebook.com/hegazyds10"],["Behance","Portfolio","#"],["WhatsApp","Chat","#"]];

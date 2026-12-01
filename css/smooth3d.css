@@ -81,3 +81,19 @@ nav.s{background:rgba(12,12,15,.65);backdrop-filter:blur(20px) saturate(1.4);box
  .svc div:hover{transform:none}
 }
 @media(prefers-reduced-motion:reduce){.orbs i,.it{animation:none}}
+
+/* ---- fixes ---- */
+.wall .tl{aspect-ratio:1}
+.stats b{direction:ltr;unicode-bidi:isolate}
+/* Arabic letters join, so they never get letter spacing */
+[dir=rtl] :is(h2,.ey,.drag,.drag b,.hook,.wcap small,.tabs button,.vinfo .vc,.vinfo h3,.vscene){letter-spacing:0!important}
+:focus-visible{outline:2px solid var(--ac);outline-offset:4px}
+/* About: a 3D fan of real posters until the photo is uploaded */
+.port.fan{overflow:visible;background:none;box-shadow:none;aspect-ratio:1;perspective:1200px}
+.port.fan i{position:absolute;left:50%;top:50%;width:62%;border-radius:18px;overflow:hidden;box-shadow:var(--edge),var(--lift);transition:transform .9s var(--soft)}
+.port.fan i img{width:100%;height:100%;object-fit:cover}
+.port.fan i:nth-child(1){z-index:3;transform:translate(-50%,-50%) translateZ(60px)}
+.port.fan i:nth-child(2){z-index:2;transform:translate(-84%,-54%) rotateY(16deg) rotateZ(-9deg)}
+.port.fan i:nth-child(3){z-index:1;transform:translate(-16%,-54%) rotateY(-16deg) rotateZ(9deg)}
+@media(hover:hover){.port.fan:hover i:nth-child(1){transform:translate(-50%,-54%) translateZ(100px)}.port.fan:hover i:nth-child(2){transform:translate(-94%,-54%) rotateY(20deg) rotateZ(-13deg)}.port.fan:hover i:nth-child(3){transform:translate(-6%,-54%) rotateY(-20deg) rotateZ(13deg)}}
+@media(max-width:900px){.port.fan{margin-inline:auto;width:100%}.port.fan i{width:56%}}
