@@ -8,15 +8,6 @@
  --edge:inset 0 1px 0 rgba(255,255,255,.09),inset 0 -1px 0 rgba(0,0,0,.6);
  --lift:0 2px 4px rgba(0,0,0,.25),0 14px 28px rgba(0,0,0,.35),0 40px 80px rgba(0,0,0,.35)}
 
-/* ---- floating glossy spheres in the background ---- */
-.orbs{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-.orbs i{position:absolute;border-radius:50%;filter:blur(.5px);opacity:.55;animation:float3 18s var(--soft) infinite alternate;
- background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.75) 0 4%,rgba(255,255,255,.18) 14%,transparent 34%),radial-gradient(circle at 50% 55%,var(--o1),var(--o2) 70%);
- box-shadow:inset -18px -26px 50px rgba(0,0,0,.55),0 40px 90px rgba(0,0,0,.45)}
-.orbs i:nth-child(1){--o1:#ff5a7a;--o2:#5a0018;width:220px;height:220px;left:-60px;top:18vh}
-.orbs i:nth-child(2){--o1:#8b6dff;--o2:#1c0b52;width:150px;height:150px;right:6vw;top:62vh;animation-duration:22s;animation-delay:-6s}
-.orbs i:nth-child(3){--o1:#4fe3ff;--o2:#003647;width:90px;height:90px;left:44vw;top:88vh;animation-duration:16s;animation-delay:-3s}
-@keyframes float3{0%{transform:translate3d(0,0,0) rotate(0)}50%{transform:translate3d(30px,-40px,0) rotate(20deg)}100%{transform:translate3d(-20px,30px,0) rotate(-10deg)}}
 main,section,.stats,.mq,footer{position:relative;z-index:1}
 section.alt{background:linear-gradient(180deg,rgba(18,18,22,.92),rgba(12,12,15,.92))}
 
@@ -72,15 +63,12 @@ nav.s{background:rgba(12,12,15,.65);backdrop-filter:blur(20px) saturate(1.4);box
 
 /* ---- phones: keep it light ---- */
 @media(max-width:760px){
- .orbs i:nth-child(1){width:140px;height:140px;left:-50px}
- .orbs i:nth-child(2){width:90px;height:90px}
- .orbs i:nth-child(3){display:none}
  .hero .wall{transform:perspective(1100px) rotateX(22deg) rotateZ(-7deg) scale(1.45)}
  .it{animation:none}
  .stats .wrap{gap:10px;padding:18px 16px}
  .svc div:hover{transform:none}
 }
-@media(prefers-reduced-motion:reduce){.orbs i,.it{animation:none}}
+@media(prefers-reduced-motion:reduce){.it{animation:none}}
 
 /* ---- fixes ---- */
 .wall .tl{aspect-ratio:1}
