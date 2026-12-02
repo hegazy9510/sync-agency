@@ -41,6 +41,8 @@ collections:
             summary: "{{fields.title}}"
             fields:
               - { name: title, label: "اسم العمل", widget: string }
+              - { name: added, label: "تاريخ الإضافة (بيتحط لوحده — الأحدث بيظهر الأول)", widget: datetime, default: "{{now}}", required: false }
+              - { name: caption, label: "كلام البوست", widget: text, required: false, hint: "الكلام اللي بتكتبه مع البوست — بيظهر تحت البوستر وفي فيديو المشاركة" }
               - { name: image, label: "البوستر / الصورة", widget: image, required: false, hint: "ارفع الصورة هنا — بتتضغط تلقائياً" }
               - { name: video_url, label: "لينك فيديو (YouTube أو mp4)", widget: string, required: false, hint: "للكليبات: حط لينك يوتيوب — أفضل من رفع ملف" }
               - { name: video_file, label: "أو ارفع ملف فيديو mp4 (أقل من 30MB)", widget: file, required: false }
@@ -60,6 +62,8 @@ collections:
             summary: "{{fields.title}}"
             fields:
               - { name: title, label: "اسم العمل", widget: string }
+              - { name: added, label: "تاريخ الإضافة (بيتحط لوحده — الأحدث بيظهر الأول)", widget: datetime, default: "{{now}}", required: false }
+              - { name: caption, label: "كلام البوست", widget: text, required: false, hint: "الكلام اللي بتكتبه مع البوست — بيظهر تحت البوستر وفي فيديو المشاركة" }
               - { name: image, label: "البوستر / الصورة", widget: image, required: false, hint: "ارفع الصورة هنا — بتتضغط تلقائياً" }
               - { name: video_url, label: "لينك فيديو (YouTube أو mp4)", widget: string, required: false, hint: "للكليبات: حط لينك يوتيوب — أفضل من رفع ملف" }
               - { name: video_file, label: "أو ارفع ملف فيديو mp4 (أقل من 30MB)", widget: file, required: false }
@@ -79,6 +83,8 @@ collections:
             summary: "{{fields.title}}"
             fields:
               - { name: title, label: "اسم العمل", widget: string }
+              - { name: added, label: "تاريخ الإضافة (بيتحط لوحده — الأحدث بيظهر الأول)", widget: datetime, default: "{{now}}", required: false }
+              - { name: caption, label: "كلام البوست", widget: text, required: false, hint: "الكلام اللي بتكتبه مع البوست — بيظهر تحت البوستر وفي فيديو المشاركة" }
               - { name: image, label: "البوستر / الصورة", widget: image, required: false, hint: "ارفع الصورة هنا — بتتضغط تلقائياً" }
               - { name: video_url, label: "لينك فيديو (YouTube أو mp4)", widget: string, required: false, hint: "للكليبات: حط لينك يوتيوب — أفضل من رفع ملف" }
               - { name: video_file, label: "أو ارفع ملف فيديو mp4 (أقل من 30MB)", widget: file, required: false }
@@ -98,6 +104,8 @@ collections:
             summary: "{{fields.title}}"
             fields:
               - { name: title, label: "اسم العمل", widget: string }
+              - { name: added, label: "تاريخ الإضافة (بيتحط لوحده — الأحدث بيظهر الأول)", widget: datetime, default: "{{now}}", required: false }
+              - { name: caption, label: "كلام البوست", widget: text, required: false, hint: "الكلام اللي بتكتبه مع البوست — بيظهر تحت البوستر وفي فيديو المشاركة" }
               - { name: image, label: "البوستر / الصورة", widget: image, required: false, hint: "ارفع الصورة هنا — بتتضغط تلقائياً" }
               - { name: video_url, label: "لينك فيديو (YouTube أو mp4)", widget: string, required: false, hint: "للكليبات: حط لينك يوتيوب — أفضل من رفع ملف" }
               - { name: video_file, label: "أو ارفع ملف فيديو mp4 (أقل من 30MB)", widget: file, required: false }
@@ -117,6 +125,8 @@ collections:
             summary: "{{fields.title}}"
             fields:
               - { name: title, label: "اسم العمل", widget: string }
+              - { name: added, label: "تاريخ الإضافة (بيتحط لوحده — الأحدث بيظهر الأول)", widget: datetime, default: "{{now}}", required: false }
+              - { name: caption, label: "كلام البوست", widget: text, required: false, hint: "الكلام اللي بتكتبه مع البوست — بيظهر تحت البوستر وفي فيديو المشاركة" }
               - { name: image, label: "البوستر / الصورة", widget: image, required: false, hint: "ارفع الصورة هنا — بتتضغط تلقائياً" }
               - { name: video_url, label: "لينك فيديو (YouTube أو mp4)", widget: string, required: false, hint: "للكليبات: حط لينك يوتيوب — أفضل من رفع ملف" }
               - { name: video_file, label: "أو ارفع ملف فيديو mp4 (أقل من 30MB)", widget: file, required: false }
@@ -136,6 +146,8 @@ collections:
             summary: "{{fields.title}}"
             fields:
               - { name: title, label: "اسم العمل", widget: string }
+              - { name: added, label: "تاريخ الإضافة (بيتحط لوحده — الأحدث بيظهر الأول)", widget: datetime, default: "{{now}}", required: false }
+              - { name: caption, label: "كلام البوست", widget: text, required: false, hint: "الكلام اللي بتكتبه مع البوست — بيظهر تحت البوستر وفي فيديو المشاركة" }
               - { name: image, label: "البوستر / الصورة", widget: image, required: false, hint: "ارفع الصورة هنا — بتتضغط تلقائياً" }
               - { name: video_url, label: "لينك فيديو (YouTube أو mp4)", widget: string, required: false, hint: "للكليبات: حط لينك يوتيوب — أفضل من رفع ملف" }
               - { name: video_file, label: "أو ارفع ملف فيديو mp4 (أقل من 30MB)", widget: file, required: false }

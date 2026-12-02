@@ -21,6 +21,10 @@ const store = { get(k){ try{ return localStorage.getItem(k) }catch(e){ return nu
 
 let L = store.get("lang") || (navigator.language.startsWith("ar") ? "ar" : "en");
 let F = "all", LIM = 12, lenis = null;
+const slugOf = t => (t || "").trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "") || "work";
+const seen = new Set();
+/* phones show an odd number so the 2-column grid has no gap next to the featured poster */
+const PAGE = () => innerWidth <= 900 ? 11 : 12;
 const t = k => TXT[L][k] ?? "";
 const cat = c => CATS[c][L === "ar" ? 0 : 1];
 
@@ -42,9 +46,10 @@ async function loadContent(){
   lists.forEach((d, n) => (d?.items || []).forEach(it => {
     const video = (it.video_url || it.video_file || "").includes("interactive-examples.mdn") ? "" : it.video_url || it.video_file || "";
     if (it.hidden || (!it.image && !video)) return;
-    works.push({ cat: cats[n], title: it.title || "", img: it.image || "", video, date: it.date || "", featured: !!it.featured });
+    let sl = slugOf(it.title); if (seen.has(sl)) sl += "-" + cats[n]; while (seen.has(sl)) sl += "-2"; seen.add(sl);
+    works.push({ cat: cats[n], title: it.title || "", img: it.image || "", video, date: it.date || "", featured: !!it.featured, slug: sl, caption: (it.caption || "").trim(), added: Date.parse(it.added) || 0 });
   }));
-  if (lists.some(Boolean)) WORKS = works.map((w,i) => [w,i]).sort((a,b) => (b[0].featured - a[0].featured) || a[1] - b[1]).map(x => x[0]);
+  if (lists.some(Boolean)) WORKS = works.map((w,i) => [w,i]).sort((a,b) => (b[0].added - a[0].added) || (b[0].featured - a[0].featured) || a[1] - b[1]).map(x => x[0]);
 
   const s = settings; if (!s) return;
   EMAIL = s.email || "";
@@ -123,23 +128,24 @@ function render(){
 
 /* ---------- 5. Portfolio: filter + "load more" ---------- */
 function applyFilter(){
-  let shown = 0, total = 0;
+  let shown = 0, total = 0, lastVis = null;
   $$("#grid .it").forEach(it => {
     const match = F === "all" || WORKS[it.dataset.i].cat === F;
     if (match) total++;
     const vis = match && shown < LIM; if (vis) shown++;
-    it.classList.toggle("hide", !vis); it.classList.toggle("big", vis && shown === 1);
+    it.classList.toggle("hide", !vis); it.classList.toggle("big", vis && shown === 1); it.classList.remove("wide"); if (vis) lastVis = it;
     if (vis && !it.classList.contains("on")) reveal.observe(it);
   });
+  if (innerWidth <= 900 && lastVis && shown > 1 && shown % 2 === 0) lastVis.classList.add("wide");
   const b = $("#more"); b.hidden = total <= LIM;
   b.textContent = (L === "ar" ? "عرض المزيد" : "Load more") + ` (${Math.max(0, total - LIM)})`;
 }
 function initPortfolio(){
   $("#tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
-    F = b.dataset.f; LIM = 12; $$("#tabs button").forEach(x => x.classList.toggle("on", x === b)); applyFilter() });
+    F = b.dataset.f; LIM = PAGE(); $$("#tabs button").forEach(x => x.classList.toggle("on", x === b)); applyFilter() });
   $("#grid").addEventListener("click", e => { const it = e.target.closest(".it"); if (it) Viewer.open(+it.dataset.i) });
   $("#grid").addEventListener("keydown", e => { const it = e.target.closest(".it"); if (it && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); Viewer.open(+it.dataset.i) } });
-  $("#more").addEventListener("click", () => { LIM += 12; applyFilter() });
+  $("#more").addEventListener("click", () => { LIM += innerWidth <= 900 ? 10 : 12; applyFilter() });
 }
 
 /* ---------- 6. Viewer — "Now Showing": big poster, video on demand ---------- */
@@ -182,6 +188,8 @@ const Viewer = (() => {
     $("#vnum").innerHTML = `<b>${pad(k + 1)}</b>/ ${pad(list.length)}`;
     $("#vc").textContent = [cat(w.cat), w.date].filter(Boolean).join(" · ");
     const vt = $("#vt"); vt.textContent = w.title; vt.dir = isAr(w.title) ? "rtl" : "ltr";
+    const vk = $("#vcap"); vk.textContent = w.caption; vk.hidden = !w.caption; vk.dir = isAr(w.caption) ? "rtl" : "ltr";
+    $("#vshare").dataset.i = i; try { history.replaceState(null, "", "#w=" + encodeURIComponent(w.slug)) } catch (e) {}
     $$("#vth button").forEach(b => b.classList.toggle("on", +b.dataset.i === i));
     const ab = $(`#vth button[data-i="${i}"]`), th = $("#vth");
     if (ab){ const a = ab.getBoundingClientRect(), b = th.getBoundingClientRect(); th.scrollBy({ left: a.left + a.width / 2 - b.left - b.width / 2, behavior: REDUCE ? "auto" : "smooth" }) }
@@ -200,6 +208,7 @@ const Viewer = (() => {
     fill(i); $("#vx").focus({ preventScroll: true });
   }
   function close(){
+    try { if (location.hash) history.replaceState(null, "", location.pathname + location.search) } catch (e) {}
     vw.classList.remove("on", "swap", "playing"); busy = false; document.body.style.overflow = ""; lenis?.start();
     vv.innerHTML = ""; setTimeout(() => { if (!on()){ vm.innerHTML = ""; $("#vbg").innerHTML = "" } }, 500);
     opener?.focus?.({ preventScroll: true });
@@ -364,7 +373,10 @@ async function boot(){
   const port = $("#port"), fan = WORKS.filter(w => w.img).slice(0, 3);
   if (PORTRAIT){ port.querySelector(".sil")?.remove(); port.insertAdjacentHTML("afterbegin", `<img src="${thumb(PORTRAIT, 960)}" data-full="${PORTRAIT}" alt="Mohamed Hegazy">`) }
   else if (fan.length === 3){ port.classList.add("fan"); port.setAttribute("aria-hidden", "true"); port.innerHTML = fan.map((w, i) => `<i style="aspect-ratio:${ratio(w).toFixed(4)}">${media(w, i, "grid")}</i>`).join("") }
+  LIM = PAGE();
   render(); initPortfolio(); initMenu(); initSmooth(); initScroll(); initMarquee(); initWall();
+  const want = (() => { try { return decodeURIComponent(location.hash.replace(/^#w=/, "")) } catch (e) { return "" } })();
+  if (location.hash.startsWith("#w=")){ const i = WORKS.findIndex(w => w.slug === want); if (i >= 0) setTimeout(() => Viewer.open(i), 400) }
   $("#lang").onclick = () => { L = L === "ar" ? "en" : "ar"; store.set("lang", L); render() };
   $$(".rv").forEach(e => reveal.observe(e)); reveal.observe($("#port"));
 
@@ -372,6 +384,6 @@ async function boot(){
   await minTime; clearInterval(tick); pnum.textContent = 100; pbar.style.width = "100%";
   setTimeout(() => { $("#pre").classList.add("out"); document.body.classList.remove("loading"); setTimeout(() => $("#pre").remove(), 1200) }, 120);
 }
-window.SYNC = { thumb };
+window.SYNC = { thumb, cat: c => cat(c) };
 boot();
 })();

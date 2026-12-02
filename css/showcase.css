@@ -24,3 +24,32 @@
   .it .cap{padding:40px 12px 12px}.cap h3{font-size:14px}.it.big .cap h3{font-size:22px}.cap small{font-size:11px}
   .it .badge{top:10px;inset-inline-end:10px;width:32px;height:32px}
 }
+
+/* share buttons + toast */
+.vact .btn.o{background:rgba(255,255,255,.08)!important;color:#fff!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)!important}
+.vact .btn.o:hover{background:rgba(255,255,255,.16)!important}
+.vact .vlink{padding:0;width:52px;justify-content:center}
+.vact .btn svg{fill:currentColor}.vact #vshare svg,.vact .vlink svg{fill:none}
+[dir=rtl] .vact #vshare svg,[dir=rtl] .vact .vlink svg{transform:none}
+.vact .btn:disabled{opacity:.7}
+#toast{position:fixed;left:50%;bottom:132px;z-index:200;transform:translate(-50%,16px);opacity:0;pointer-events:none;padding:12px 20px;border-radius:30px;background:#fff;color:#111;font:600 14px var(--b);box-shadow:0 12px 30px rgba(0,0,0,.4);transition:opacity .3s,transform .4s var(--soft)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---- phones ---- */
+@media(max-width:900px){
+  .it.wide{grid-column:span 2}
+  .cap small{font-size:12px}
+  .vact{display:grid;grid-template-columns:1fr auto;gap:8px}
+  .vact #vplay{grid-column:1/-1;order:-1}
+  .vact .btn{min-height:48px;padding:0 16px}
+  #toast{bottom:116px}
+}
+@media(max-width:760px){
+  .wshade{background:radial-gradient(ellipse 78% 30% at 50% 47%,rgba(10,10,12,.92) 30%,rgba(10,10,12,.5) 64%,transparent),linear-gradient(180deg,rgba(10,10,12,.7),transparent 16%,transparent 78%,var(--bg))!important}
+  .wall .tl{filter:brightness(.82) saturate(1.05)}
+  footer a{display:inline-flex;align-items:center;min-height:44px;padding-inline:8px}
+}
+
+/* post text under the title in the viewer */
+.vinfo .vcap{margin:4px 0 12px;font-size:16px;line-height:1.75;color:#e4e4e8;white-space:pre-line;max-height:9.5em;overflow:auto}
+@media(max-width:900px){.vinfo .vcap{font-size:15px;max-height:none}}
