@@ -12,7 +12,7 @@ main,section,.stats,.mq,footer{position:relative;z-index:1}
 section.alt{background:linear-gradient(180deg,rgba(18,18,22,.92),rgba(12,12,15,.92))}
 
 /* ---- hero: the poster wall lies in 3D space ---- */
-.hero .wall{transform:perspective(1500px) rotateX(26deg) rotateZ(-9deg) scale(1.38);transform-origin:50% 55%}
+.hero .wall{transform:perspective(1600px) rotateX(18deg) rotateZ(-6deg) scale(1.24);transform-origin:50% 55%}
 .wall .tl{border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.55);contain:layout paint}
 .wall .tl>*{transition:transform .7s var(--soft)}
 .wall .tl:hover>*{transform:translateY(-10px) scale(1.04)}
@@ -63,7 +63,7 @@ nav.s{background:rgba(12,12,15,.65);backdrop-filter:blur(20px) saturate(1.4);box
 
 /* ---- phones: keep it light ---- */
 @media(max-width:760px){
- .hero .wall{transform:perspective(1100px) rotateX(22deg) rotateZ(-7deg) scale(1.45)}
+ .hero .wall{transform:perspective(1200px) rotateX(16deg) rotateZ(-5deg) scale(1.3)}
  .it{animation:none}
  .stats .wrap{gap:10px;padding:18px 16px}
  .svc div:hover{transform:none}
@@ -85,3 +85,7 @@ nav.s{background:rgba(12,12,15,.65);backdrop-filter:blur(20px) saturate(1.4);box
 .port.fan i:nth-child(3){z-index:1;transform:translate(-16%,-54%) rotateY(-16deg) rotateZ(9deg)}
 @media(hover:hover){.port.fan:hover i:nth-child(1){transform:translate(-50%,-54%) translateZ(100px)}.port.fan:hover i:nth-child(2){transform:translate(-94%,-54%) rotateY(20deg) rotateZ(-13deg)}.port.fan:hover i:nth-child(3){transform:translate(-6%,-54%) rotateY(-20deg) rotateZ(13deg)}}
 @media(max-width:900px){.port.fan{margin-inline:auto;width:100%}.port.fan i{width:56%}}
+
+/* bigger, brighter wall posters */
+.wall .tl{filter:brightness(.66) saturate(1)}
+.wall .tl:hover{filter:brightness(1.05) saturate(1.1)}

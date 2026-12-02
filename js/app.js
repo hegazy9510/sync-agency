@@ -104,7 +104,8 @@ function render(){
   $("#stats").innerHTML = STATS.map(s => `<div><b data-n="${s[0]}" data-s="${s[1]}">${s[0]}${s[1]}</b><span>${A ? s[2] : s[3]}</span></div>`).join("");
   const used = ["all", ...Object.keys(CATS).filter(c => WORKS.some(w => w.cat === c))];
   $("#tabs").innerHTML = used.map(c => `<button class="${c === F ? "on" : ""}" data-f="${c}">${c === "all" ? t("all") : cat(c)}</button>`).join("");
-  $("#grid").innerHTML = WORKS.map((w,i) => `<div class="it" data-i="${i}" style="--d:${i%3}"><div class="fr" style="aspect-ratio:${ratio(w).toFixed(4)}">${media(w,i,"grid")}<div class="ov"><i class="${w.cat==="video" ? "pl" : ""}">${w.cat==="video" ? "" : "⤢"}</i></div>${FINE ? '<div class="shine"></div>' : ""}</div><div class="cap"><h3 dir="auto">${w.title}</h3><small>${cat(w.cat)}</small></div></div>`).join("");
+  $("#grid").innerHTML = WORKS.map((w, i) => { const im = w.img ? thumb(w.img, 480) : "";
+    return `<div class="it" data-i="${i}" tabindex="0" role="button" aria-label="${w.title}" style="--d:${i % 3}"><div class="fr">${im ? `<img class="bgb" src="${im}" alt="" loading="lazy" aria-hidden="true">` : ""}${media(w, i, "grid").replace("<img ", '<img class="pm" ')}</div>${w.video ? '<span class="badge" aria-hidden="true"></span>' : ""}<div class="cap"><h3 dir="auto">${w.title}</h3><small>${[cat(w.cat), w.date].filter(Boolean).join(" · ")}</small></div></div>` }).join("");
   $("#aboutTx").innerHTML = TXT[L].about.map(p => `<p class="tx">${p}</p>`).join("");
   $("#tags").innerHTML = TAGS.map(x => `<span>${x}</span>`).join("");
   $("#svc").innerHTML = SERVICES.map((s,i) => `<div><b>0${i+1}</b><h4>${A ? s[0] : s[1]}</h4><p>${A ? s[2] : s[3]}</p></div>`).join("");
@@ -127,7 +128,7 @@ function applyFilter(){
     const match = F === "all" || WORKS[it.dataset.i].cat === F;
     if (match) total++;
     const vis = match && shown < LIM; if (vis) shown++;
-    it.classList.toggle("hide", !vis);
+    it.classList.toggle("hide", !vis); it.classList.toggle("big", vis && shown === 1);
     if (vis && !it.classList.contains("on")) reveal.observe(it);
   });
   const b = $("#more"); b.hidden = total <= LIM;
@@ -137,94 +138,87 @@ function initPortfolio(){
   $("#tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
     F = b.dataset.f; LIM = 12; $$("#tabs button").forEach(x => x.classList.toggle("on", x === b)); applyFilter() });
   $("#grid").addEventListener("click", e => { const it = e.target.closest(".it"); if (it) Viewer.open(+it.dataset.i) });
+  $("#grid").addEventListener("keydown", e => { const it = e.target.closest(".it"); if (it && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); Viewer.open(+it.dataset.i) } });
   $("#more").addEventListener("click", () => { LIM += 12; applyFilter() });
 }
 
-/* ---------- 6. Viewer — "Now Showing" cinema ---------- */
+/* ---------- 6. Viewer — "Now Showing": big poster, video on demand ---------- */
 const Viewer = (() => {
-  let cur = 0, list = [], ratio = .8, busy = false;
-  const vw = $("#vw"), vm = $("#vmed"), vv = $("#vvid");
-  const visible = () => $$("#grid .it:not(.hide)").map(e => +e.dataset.i);
+  let cur = -1, list = [], r = 1, busy = false, opener = null;
+  const vw = $("#vw"), vm = $("#vmed"), vv = $("#vvid"), play = $("#vplay");
+  const on = () => vw.classList.contains("on");
   const ytId = u => (u.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/) || [])[1];
   const pad = n => String(n).padStart(2, "0");
+  const fwd = () => L === "ar" ? -1 : 1;
 
-  /* size poster + screen so both always fit the space between the letterbox bars */
   function size(){
-    const mob = innerWidth <= 900, dual = vw.classList.contains("dual"), wide = vm.classList.contains("wide");
-    const W = innerWidth - (mob ? 32 : 96), H = innerHeight - (mob ? 56 + 92 : 64 + 104) - (mob ? 150 : 150);
-    const r = wide ? 16/9 : ratio, gap = Math.min(48, Math.max(20, innerWidth*.03));
-    let ph;
-    if (mob) ph = dual ? Math.min(H*.52, W/r) : Math.min(H*.85, W/r);
-    else ph = dual ? Math.min(H, (W - gap)/(r + 16/9)) : Math.min(H, W/r);
-    vw.style.setProperty("--ph", Math.max(160, ph) + "px");
-    vm.style.setProperty("--pr", r);
+    const mob = innerWidth <= 900, k = vm.classList.contains("wide") ? 16 / 9 : r;
+    const H = innerHeight - (mob ? 60 + 100 + 190 : 68 + 112 + 48), W = mob ? innerWidth - 32 : innerWidth - 96 - 360 - 56;
+    vw.style.setProperty("--ph", Math.max(180, Math.min(H, W / k, mob ? innerHeight * .5 : 1e4)) + "px"); vw.style.setProperty("--pr", k);
   }
-  /* average colour of the poster → ambient light around the screen */
   function ambient(img){
     try { const c = document.createElement("canvas"), x = c.getContext("2d", { willReadFrequently: true }); c.width = c.height = 12;
-      x.drawImage(img, 0, 0, 12, 12); const d = x.getImageData(0, 0, 12, 12).data; let r = 0, g = 0, b = 0;
-      for (let k = 0; k < d.length; k += 4){ r += d[k]; g += d[k+1]; b += d[k+2] }
-      const n = d.length/4, boost = v => Math.min(255, Math.round(v/n*1.35));
-      vw.style.setProperty("--amb", `${boost(r)},${boost(g)},${boost(b)}`) } catch (e) {}
+      x.drawImage(img, 0, 0, 12, 12); const d = x.getImageData(0, 0, 12, 12).data, s = [0, 0, 0];
+      for (let n = 0; n < d.length; n += 4) for (let q = 0; q < 3; q++) s[q] += d[n + q];
+      vw.style.setProperty("--amb", s.map(v => Math.min(255, Math.round(v / (d.length / 4) * 1.35))).join(",")) } catch (e) {}
   }
-  function player(w){ const y = ytId(w.video);
-    return y ? `<iframe src="https://www.youtube-nocookie.com/embed/${y}?rel=0&playsinline=1&modestbranding=1" title="${w.title}" allow="autoplay;encrypted-media;fullscreen;picture-in-picture" allowfullscreen></iframe>`
-             : `<video src="${w.video}" controls playsinline preload="metadata"></video>` }
-
+  const player = w => { const y = ytId(w.video);
+    return y ? `<iframe src="https://www.youtube-nocookie.com/embed/${y}?autoplay=1&rel=0&playsinline=1" title="${w.title}" allow="autoplay;encrypted-media;fullscreen;picture-in-picture" allowfullscreen></iframe>`
+             : `<video src="${w.video}" controls autoplay playsinline></video>` };
+  function setPlay(v){
+    const w = WORKS[cur]; vw.classList.toggle("playing", v); vv.innerHTML = v ? player(w) : "";
+    play.querySelector("span").textContent = v ? (L === "ar" ? "رجوع للبوستر" : "Back to poster") : (L === "ar" ? "شغّل الكليب" : "Play video");
+  }
   function fill(i){
-    cur = i; const w = WORKS[i], k = list.indexOf(i);
-    const dual = !!(w.video && w.img), onlyVideo = !!(w.video && !w.img), demoVideo = w.cat === "video" && !w.video && !w.img;
-    vw.classList.toggle("dual", dual);
-    vm.className = "vmed" + (onlyVideo ? " wide" : "");
-    vm.innerHTML = (onlyVideo ? player(w) : media(w, i, true) + (demoVideo ? `<div class="note">${t("demo")}</div>` : "")) + '<div class="gl2"></div>';
-    vv.innerHTML = dual ? player(w) : "";
-    ratio = .8; vw.style.setProperty("--amb", PAL[i % PAL.length][0].match(/\w\w/g).map(h => parseInt(h, 16)).join(","));
+    cur = i; const w = WORKS[i], k = list.indexOf(i), only = !!(w.video && !w.img);
+    vm.className = "vmed" + (only ? " wide" : ""); vm.style.transform = "";
+    vm.innerHTML = only ? player(w) : media(w, i, true);
+    setPlay(false); play.hidden = !(w.video && w.img);
+    r = ratio(w); size();
     const im = vm.querySelector("img");
-    if (im){ const done = () => { if (im.naturalWidth){ ratio = im.naturalWidth/im.naturalHeight; size(); ambient(im) } }; im.complete ? done() : im.onload = done }
-    size();
-
+    if (im){ const done = () => { if (cur === i && im.naturalWidth){ r = im.naturalWidth / im.naturalHeight; size(); ambient(im) } }; im.complete ? done() : im.addEventListener("load", done, { once: true }) }
     $("#vbg").innerHTML = w.img ? `<img src="${thumb(w.img, 480)}" data-full="${w.img}" alt="">` : art(w, i);
-    $("#vmq").textContent = Array(8).fill(w.title + "  ✦  ").join("");
-    $("#vnum").innerHTML = `${L === "ar" ? "مشهد" : "SCENE"} <b>${pad(k+1)}</b> / ${pad(list.length)}`;
-    $("#vc").textContent = cat(w.cat);
+    $("#vmq").textContent = Array(6).fill(w.title + "   ✦   ").join("");
+    $("#vnum").innerHTML = `<b>${pad(k + 1)}</b>/ ${pad(list.length)}`;
+    $("#vc").textContent = [cat(w.cat), w.date].filter(Boolean).join(" · ");
     const vt = $("#vt"); vt.textContent = w.title; vt.dir = isAr(w.title) ? "rtl" : "ltr";
-    $("#vd").textContent = "SYNC AGENCY — Art Direction";
-    split(vt); vt.classList.remove("on"); requestAnimationFrame(() => requestAnimationFrame(() => vt.classList.add("on")));
     $$("#vth button").forEach(b => b.classList.toggle("on", +b.dataset.i === i));
     const ab = $(`#vth button[data-i="${i}"]`), th = $("#vth");
-    if (ab) th.scrollTo({ left: ab.offsetLeft - th.clientWidth/2 + ab.offsetWidth/2, behavior: "smooth" });
+    if (ab){ const a = ab.getBoundingClientRect(), b = th.getBoundingClientRect(); th.scrollBy({ left: a.left + a.width / 2 - b.left - b.width / 2, behavior: REDUCE ? "auto" : "smooth" }) }
   }
-  /* shutter cut, then swap the work */
   function go(i){
-    if (busy || i === cur) return; busy = true;
-    vw.classList.remove("cut"); void vw.offsetWidth; vw.classList.add("cut");
-    setTimeout(() => fill(i), 270);
-    setTimeout(() => { vw.classList.remove("cut"); busy = false }, 640);
+    if (busy || i === cur) return; if (REDUCE) return fill(i);
+    busy = true; vw.classList.add("swap");
+    setTimeout(() => { on() && fill(i); vw.classList.remove("swap") }, 320);
+    setTimeout(() => busy = false, 700);
   }
-  function open(i, src){
-    list = visible(); if (!list.includes(i)) list.unshift(i);
-    $("#vth").innerHTML = list.map(j => `<button data-i="${j}" aria-label="${WORKS[j].title}">${media(WORKS[j], j)}</button>`).join("");
-    const r = (src || $(`#grid .it[data-i="${i}"] .fr`))?.getBoundingClientRect();
-    if (r){ vw.style.setProperty("--ox", r.left + r.width/2 + "px"); vw.style.setProperty("--oy", r.top + r.height/2 + "px") }
-    cur = -1; fill(i); vw.classList.add("on"); document.body.style.overflow = "hidden"; lenis?.stop();
+  function open(i){
+    opener = document.activeElement;
+    list = $$("#grid .it:not(.hide)").map(e => +e.dataset.i); if (!list.includes(i)) list.unshift(i);
+    $("#vth").innerHTML = list.map(j => `<button type="button" data-i="${j}" aria-label="${WORKS[j].title}">${media(WORKS[j], j)}</button>`).join("");
+    vw.classList.add("on"); document.body.style.overflow = "hidden"; lenis?.stop();
+    fill(i); $("#vx").focus({ preventScroll: true });
   }
   function close(){
-    vw.classList.remove("on", "cut"); document.body.style.overflow = ""; lenis?.start();
-    setTimeout(() => { if (!vw.classList.contains("on")){ vm.innerHTML = ""; vv.innerHTML = ""; $("#vbg").innerHTML = "" } }, 900);
+    vw.classList.remove("on", "swap", "playing"); busy = false; document.body.style.overflow = ""; lenis?.start();
+    vv.innerHTML = ""; setTimeout(() => { if (!on()){ vm.innerHTML = ""; $("#vbg").innerHTML = "" } }, 500);
+    opener?.focus?.({ preventScroll: true });
   }
   const step = d => { const k = list.indexOf(cur); go(list[(k + d + list.length) % list.length]) };
 
   $("#vx").onclick = close; $("#vn").onclick = () => step(1); $("#vp").onclick = () => step(-1);
+  play.onclick = () => setPlay(!vw.classList.contains("playing"));
   $("#vth").addEventListener("click", e => { const b = e.target.closest("button"); if (b) go(+b.dataset.i) });
-  addEventListener("keydown", e => { if (!vw.classList.contains("on")) return;
-    if (e.key === "Escape") close(); if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1) });
-  addEventListener("resize", () => vw.classList.contains("on") && size());
-  if (FINE) vw.addEventListener("mousemove", e => { if (vm.classList.contains("wide")) return;
-    const x = e.clientX/innerWidth - .5, y = e.clientY/innerHeight - .5;
-    vm.style.transform = `rotateY(${x*12}deg) rotateX(${-y*10}deg)` });
-  let tx = 0;
-  vw.addEventListener("touchstart", e => tx = e.touches[0].clientX, { passive: true });
-  vw.addEventListener("touchend", e => { if (e.target.closest(".vvid,.vth")) return; const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 50) step(d < 0 ? 1 : -1) }, { passive: true });
+  addEventListener("keydown", e => { if (!on()) return;
+    if (e.key === "Escape") close(); if (e.key === "ArrowRight") step(fwd()); if (e.key === "ArrowLeft") step(-fwd()) });
+  addEventListener("resize", () => on() && size());
+  if (FINE) vw.addEventListener("mousemove", e => { if (vm.classList.contains("wide") || vw.classList.contains("playing")) return;
+    vm.style.transform = `perspective(1400px) rotateY(${(e.clientX / innerWidth - .5) * 8}deg) rotateX(${(.5 - e.clientY / innerHeight) * 6}deg)` });
+  let tx = 0, ty = 0;
+  vw.addEventListener("touchstart", e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY }, { passive: true });
+  vw.addEventListener("touchend", e => { if (e.target.closest(".vvid,.vth,.wide")) return;
+    const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) step(dx < 0 ? fwd() : -fwd()) }, { passive: true });
   return { open };
 })();
 
@@ -255,11 +249,9 @@ function bindHovers(){
   if (!FINE) return;
   $$("a,button").forEach(el => { if (el._h) return; el._h = 1;
     el.addEventListener("mouseenter", () => Cursor.set("hv")); el.addEventListener("mouseleave", () => Cursor.clear()) });
-  $$("#grid .it").forEach(it => { const fr = it.querySelector(".fr");
-    it.addEventListener("mouseenter", () => Cursor.set("lb2", WORKS[it.dataset.i].cat === "video" ? (L === "ar" ? "شغّل" : "PLAY") : (L === "ar" ? "شوف" : "VIEW")));
-    it.addEventListener("mouseleave", () => { Cursor.clear(); fr.style.transform = "" });
-    it.addEventListener("mousemove", e => { const r = fr.getBoundingClientRect(), x = (e.clientX - r.left)/r.width, y = (e.clientY - r.top)/r.height;
-      fr.style.transform = `perspective(900px) rotateY(${(x-.5)*10}deg) rotateX(${(.5-y)*10}deg)`; fr.style.setProperty("--mx", x*100 + "%"); fr.style.setProperty("--my", y*100 + "%") }) });
+  $$("#grid .it").forEach(it => {
+    it.addEventListener("mouseenter", () => Cursor.set("lb2", WORKS[it.dataset.i].video ? (L === "ar" ? "شغّل" : "PLAY") : (L === "ar" ? "شوف" : "VIEW")));
+    it.addEventListener("mouseleave", () => Cursor.clear()) });
   $$(".btn").forEach(b => { if (b._m) return; b._m = 1;
     b.addEventListener("mousemove", e => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${(e.clientX - r.left - r.width/2)*.3}px,${(e.clientY - r.top - r.height/2)*.4}px)` });
     b.addEventListener("mouseleave", () => b.style.transform = "") });
@@ -273,7 +265,7 @@ function initWall(){
   const mod = (a, n) => ((a % n) + n) % n;
 
   function build(){
-    const tw = innerWidth < 600 ? 120 : innerWidth < 1100 ? 170 : 210, gap = innerWidth < 600 ? 10 : 18;
+    const tw = innerWidth < 600 ? 168 : innerWidth < 1100 ? 230 : 290, gap = innerWidth < 600 ? 12 : 22;
     cw = tw + gap; ch = tw + gap;
     cols = Math.ceil(innerWidth/cw) + 1; rows = Math.ceil(innerHeight/ch) + 2;
     wall.style.setProperty("--tw", tw + "px");
@@ -290,7 +282,7 @@ function initWall(){
   }
   function loop(){
     if (!visible || REDUCE && !down){ running = false; return }
-    if (!down){ ox += vx; oy += vy; vx += (-.35 - vx)*.02; vy += (-.2 - vy)*.02 }
+    if (!down){ ox += vx; oy += vy; vx += (-.28 - vx)*.02; vy += (-.16 - vy)*.02 }
     draw(); requestAnimationFrame(loop);
   }
   const start = () => { if (!running){ running = true; requestAnimationFrame(loop) } };

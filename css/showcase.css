@@ -1,0 +1,26 @@
+/* SYNC AGENCY — portfolio showcase: equal frames, a featured poster, captions on the poster, smooth motion */
+#work .wrap{max-width:1440px}
+.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch;grid-auto-flow:dense}
+.it{position:relative;animation:none!important;border-radius:var(--r3);outline-offset:4px}
+.it.big{grid-column:span 2;grid-row:span 2}
+.it .fr{aspect-ratio:1!important;height:100%;background:#0b0b0e}
+.fr .bgb{position:absolute;inset:-12%;width:124%;height:124%;object-fit:cover;filter:blur(26px) brightness(.5) saturate(1.3);transform:none!important}
+.fr>img.pm{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:transform 1.2s var(--soft)}
+.it:hover .fr>img.pm{transform:scale(1.045)}
+.fr:after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.16) 50%,transparent 60%);background-size:250% 100%;background-position:130% 0;transition:background-position 1.1s var(--soft)}
+.it:hover .fr:after{background-position:-30% 0}
+.it .cap{position:absolute;inset:auto 0 0;z-index:4;display:flex;flex-direction:column;gap:2px;padding:56px 22px 18px;border-radius:0 0 var(--r3) var(--r3);background:linear-gradient(180deg,transparent,rgba(5,5,7,.88) 70%);opacity:1!important;transform:none!important;transition:padding .6s var(--soft)}
+.it:hover .cap{padding-bottom:24px}
+.cap h3{font:700 18px/1.35 var(--h);text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.it.big .cap h3{font-size:30px}
+.cap small{font-size:13px;color:#c9c9cf}
+.it .badge{position:absolute;top:16px;inset-inline-end:16px;z-index:4;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(10,10,12,.7);backdrop-filter:blur(8px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.it .badge:after{content:"";border-inline-start:12px solid #fff;border-block:7px solid transparent;margin-inline-start:3px}
+[dir=rtl] .it .badge:after{transform:scaleX(-1);margin-inline-start:0;margin-inline-end:3px}
+.it:hover .badge{background:var(--ac)}
+@media(max-width:900px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .it.big{grid-row:span 1}
+  .it .cap{padding:40px 12px 12px}.cap h3{font-size:14px}.it.big .cap h3{font-size:22px}.cap small{font-size:11px}
+  .it .badge{top:10px;inset-inline-end:10px;width:32px;height:32px}
+}
